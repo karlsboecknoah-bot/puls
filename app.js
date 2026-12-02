@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Calc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   let S = null;
   const ui = { tab: 'heute', range: '4w', efView: 'ef', efCenter: null, ciDate: null };
 
@@ -223,7 +223,7 @@
       out.push(`<div class="note blue"><div class="ic">↻</div><div><b>Heute trainiert?</b><p>Trag die Einheit ein, solange du die Werte noch weißt.</p><div class="acts"><button class="btn sm primary" data-act="newSession">Einheit eintragen</button><button class="btn sm" data-act="dismissEvening">Heute nicht</button></div></div></div>`);
     }
     const days = Object.keys(S.checkins).length;
-    if (!S.demo && days >= 7 && (!S.lastExport || C.daysBetween(S.lastExport.slice(0, 10), T) > 14) && dis.backup !== T) {
+    if (!S.demo && days >= 7 && (!S.lastExport || C.daysBetween(S.lastExport.slice(0, 10), T) > 7) && dis.backup !== T) {
       out.push(`<div class="note blue"><div class="ic">⇩</div><div><b>Zeit für ein Backup</b><p>${S.lastExport ? 'Letzte Sicherung vor ' + C.daysBetween(S.lastExport.slice(0, 10), T) + ' Tagen.' : 'Noch nie gesichert.'} Wird der Browser-Speicher geleert, sind die Daten sonst weg.</p><div class="acts"><button class="btn sm primary" data-act="export">Jetzt exportieren</button><button class="btn sm" data-act="dismissBackup">Später</button></div></div></div>`);
     }
     if (isIOS() && !isStandalone() && dis.install !== 'x') {
@@ -955,6 +955,7 @@
     if (!window.Chart) toast('Diagramm-Bibliothek fehlt', true);
     render();
     scheduleNotifications();
+    DB.persist();   // Browser um dauerhaften Speicher bitten (schützt vor automatischem Löschen)
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
       try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* z. B. in Sandbox */ }
     }
