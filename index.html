@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Puls</title>
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Dein Trainings- und Gesundheits-Dashboard – lokal, ehrlich, ohne Cloud.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puls">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <main id="view" class="view" aria-live="polite">
+    <div class="head"><div><h1>Puls</h1><div class="sub">Wird geladen …</div></div></div>
+  </main>
+</div>
+
+<nav class="tabbar hidden" id="tabbar" aria-label="Hauptnavigation">
+  <button data-tab="heute" aria-label="Heute">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
+  <button data-tab="checkin" aria-label="Check-in">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Check-in</button>
+  <button data-tab="training" aria-label="Training">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 11l3-3 4 1 2 3 3 1M11 15l-2-4"/></svg>Training</button>
+  <button data-tab="mehr" aria-label="Mehr">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Mehr</button>
+</nav>
+
+<div class="scrim hidden" id="scrim"></div>
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<script src="chart.umd.js"></script>
+<script src="calc.js"></script>
+<script src="info.js"></script>
+<script src="db.js"></script>
+<script src="demo.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
