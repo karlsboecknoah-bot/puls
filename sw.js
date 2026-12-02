@@ -1,5 +1,5 @@
 /* Service Worker: macht Puls offline-fähig (Cache-first für die App-Dateien). */
-const CACHE = 'puls-v1.0.0';
+const CACHE = 'puls-v1.1.0';
 const FILES = ['./', './index.html', './styles.css', './manifest.webmanifest',
   './chart.umd.js', './calc.js', './info.js', './db.js', './demo.js', './charts.js', './app.js',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
