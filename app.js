@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Calc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   let S = null;
   const ui = { tab: 'heute', range: '4w', efView: 'ef', efCenter: null, ciDate: null };
 
@@ -264,6 +264,41 @@
       <div class="chart"><canvas id="ch-${key}"></canvas></div>
       <div class="legend"><span><i style="background:${color}"></i>Wert</span><span><i style="background:${Charts.alpha(color, .25)}"></i>Normalband</span><span><i style="background:none;border-top:2px dashed ${Charts.alpha(color, .7)};height:0"></i>Baseline</span></div></div>`;
   }
+  /* Datenstand: wie lange noch eintragen, bis die Ergebnisse genau sind */
+  function progressCard() {
+    const T = C.today(), Pp = P();
+    const need = Pp.goodBaselineDays, min = Pp.minBaselineDays;
+    let n = 0;
+    for (let i = 0; i < Pp.sdWindowDays; i++) {
+      const c = S.checkins[C.addDays(T, -i)];
+      if (c && !(Pp.excludeSickFromBaseline && c.sick) && C.METRIC_KEYS.some(k => C.metricValue(c, k) !== null)) n++;
+    }
+    n = Math.min(n, need);
+    const todayDone = !!(S.checkins[T] && C.METRIC_KEYS.some(k => C.metricValue(S.checkins[T], k) !== null));
+    const left = need - n;
+    const eta = left ? C.addDays(T, todayDone ? left : left - 1) : T;
+    const first = S.sessions.length ? S.sessions.reduce((m, s) => s.date < m ? s.date : m, S.sessions[0].date) : null;
+    const loadDays = first ? Math.min(20, C.daysBetween(first, T)) : 0;
+    const runs = C.efRuns(S, Pp).length, runNeed = Pp.efSmoothRuns;
+    const L = C.learning(S, Pp);
+    const baseOk = left === 0, loadOk = loadDays >= 20, efOk = runs >= runNeed;
+    if (baseOk && loadOk && efOk) return '';
+    const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + '%';
+    const etaTxt = C.parseDate(eta).toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'short' });
+    const headTxt = baseOk ? 'Deine Baseline ist stabil.'
+      : n < min ? `Noch ${min - n} Check-in${min - n === 1 ? '' : 's'}, dann rechnet die Ampel mit deinen eigenen Werten statt mit groben Normwerten.`
+      : `Die Ampel nutzt schon deine Baseline, aber noch vorläufig.`;
+    const row = (label, val, p, sub) => `<div class="prow"><span>${label}</span><b class="num">${val}</b><span class="mini"><i style="--w:${pct(p)}"></i></span>${sub ? `<span class="faint small" style="grid-column:1/-1">${sub}</span>` : ''}</div>`;
+    return `<div class="card prog"><div class="card-head"><h3>Datenstand</h3>${infoBtn('baseline')}</div>
+      <div class="kpi"><span class="big">${n}</span><span class="u">von ${need} Check-ins für genaue Ergebnisse</span></div>
+      <div class="pbar ${baseOk ? 'done' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${n}"><i style="--w:${pct(n / need)}"></i><span class="mk" style="left:${pct(min / need)}"></span></div>
+      <div class="pscale"><span>0</span><span style="left:${pct(min / need)}">${min} · Ampel persönlich</span><span class="r">${need} · stabil</span></div>
+      <p class="muted" style="margin:10px 0 0;font-size:15px">${headTxt}${left ? ` Noch <b style="color:var(--ink)">${left} Check-in${left === 1 ? '' : 's'}</b> bis zu stabilen Ergebnissen – bei täglichem Eintragen bist du ca. am <b style="color:var(--ink)">${esc(etaTxt)}</b> so weit.` : ''}</p>
+      ${row('Belastungsvergleich', first ? `${loadDays}/20 Tage` : '–', loadDays / 20, !first ? 'Trag deine erste Einheit ein.' : loadOk ? '' : `Noch ${20 - loadDays} Tage, dann vergleicht die App mit deinen Vorwochen.`)}
+      ${row('Leistungskurve', `${Math.min(runs, runNeed)}/${runNeed} Läufe`, runs / runNeed, efOk ? '' : `Lockere Dauerläufe ab ${Pp.efMinDuration} min mit Distanz und Ø Puls. Ab 2 Läufen gibt's eine erste Kurve.`)}
+      ${row('Lernmodus Krankheit', `${Math.min(L.episodes, L.minEpisodes)}/${L.minEpisodes} · ${Math.min(L.spanDays, L.minSpan)}/${L.minSpan} T`, (Math.min(L.episodes, 3) / 3 + Math.min(L.spanDays, 90) / 90) / 2, 'Braucht Monate und markierte Krank-Tage – läuft nebenbei.')}
+    </div>`;
+  }
   function viewToday() {
     const T = C.today(), Pp = P();
     const r = C.readiness(S, T, Pp), ill = C.illness(S, T, Pp);
@@ -306,7 +341,7 @@
 
     return `<div class="head"><div><h1>Heute</h1><div class="sub">${esc(longDate(T))}</div></div></div>
       ${banners()}
-      <div class="grid">${hero}${illHtml}${tiles}</div>
+      <div class="grid">${hero}${illHtml}${progressCard()}${tiles}</div>
       <div class="section-title"><span>Verläufe</span>${seg}</div>
       <div class="grid two">
         ${chartCard('rhr', 'Ruhepuls', COLORS.rhr, 'rhr')}
